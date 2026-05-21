@@ -1,0 +1,167 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -304,
+        -144
+      ],
+      "id": "2c318f5b-1636-4133-b73a-2bf6d85b7824",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "PkiGSW01LRqb6472",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        -16,
+        160
+      ],
+      "id": "2ec97af5-bc9b-46f5-81b3-8771ced94796",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "0lEmtVTaX3oXcPsQ",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=reply proffesionally to this email: {{$json.text }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -16,
+        -144
+      ],
+      "id": "eb61591a-1d9f-4df1-81d9-902b1fb02d1a",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{$json[\"From\"]}}",
+        "subject": "={{$json[\"subject\"]}}",
+        "message": "={{$json[\"output\"]}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        576,
+        -160
+      ],
+      "id": "1be6ee92-2662-402c-81e3-74471fac688d",
+      "name": "Send a message",
+      "webhookId": "92ba23ec-1553-441b-9969-bbfaeb43cc4d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "PkiGSW01LRqb6472",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        320,
+        -368
+      ],
+      "id": "b29d50f7-b3ab-44b7-ae25-b4a125c21f87",
+      "name": "Merge"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "9390200b-849f-45ad-904a-4e0bebab486c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a8e97e06a6b8b100b8da211381f516232244fdc52d6d2d2047f6ef81eedee208"
+  },
+  "id": "4cjXDi8CIojRCzhF",
+  "tags": []
+}
